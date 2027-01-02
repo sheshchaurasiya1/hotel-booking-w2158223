@@ -1,0 +1,88 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+title 5COSC019W Hotel Booking API — UML Class Diagram (w2158223)
+
+package "controller" {
+  class HotelController
+  class RoomController
+  class GuestController
+  class BookingController
+}
+
+package "service" {
+  class HotelService
+  class RoomService
+  class GuestService
+  class BookingService
+  class CancellationPolicyService
+}
+
+package "repository" {
+  interface "CrudStore<T, ID>" as CrudStore
+  interface HotelRepository
+  interface RoomRepository
+  interface GuestRepository
+  interface BookingRepository
+  class InMemoryHotelRepository
+  class InMemoryRoomRepository
+  class InMemoryGuestRepository
+  class InMemoryBookingRepository
+}
+
+package "pricing" {
+  interface PricingRule
+  class StandardPricingRule
+  class SeasonalPricingRule
+}
+
+package "model" {
+  class Hotel
+  abstract class Room
+  class SingleRoom
+  class DoubleRoom
+  class Suite
+  class Guest
+  class Booking
+  class BookingSummary
+  class CancellationQuote
+}
+
+HotelController --> HotelService
+RoomController --> RoomService
+GuestController --> GuestService
+BookingController --> BookingService
+BookingController --> CancellationPolicyService
+
+HotelService --> HotelRepository
+HotelService --> RoomRepository
+RoomService --> RoomRepository
+GuestService --> GuestRepository
+BookingService --> BookingRepository
+BookingService --> RoomRepository
+BookingService --> GuestRepository
+BookingService --> PricingRule
+CancellationPolicyService --> BookingRepository
+
+CrudStore <|-- HotelRepository
+CrudStore <|-- RoomRepository
+CrudStore <|-- GuestRepository
+CrudStore <|-- BookingRepository
+HotelRepository <|.. InMemoryHotelRepository
+RoomRepository <|.. InMemoryRoomRepository
+GuestRepository <|.. InMemoryGuestRepository
+BookingRepository <|.. InMemoryBookingRepository
+
+PricingRule <|.. StandardPricingRule
+PricingRule <|.. SeasonalPricingRule
+
+Room <|-- SingleRoom
+Room <|-- DoubleRoom
+Room <|-- Suite
+Room "many" --> "1" Hotel : hotelId
+Booking "many" --> "1" Room : roomId
+Booking "many" --> "1" Guest : guestId
+CancellationPolicyService ..> CancellationQuote : returns
+@enduml
